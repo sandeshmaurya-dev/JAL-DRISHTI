@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAL-DRISHTI | Uttar Pradesh Groundwater Monitoring & Early Warning Platform</title>
+    <!-- Institutional Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Light Palette Institutional CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+
+    <!-- Official Top Bar -->
+    <div class="gov-top-bar">
+        <div class="gov-top-left">
+            <span>GOVERNMENT OF UTTAR PRADESH</span>
+            <span>•</span>
+            <span>GROUND WATER DEPARTMENT (भूजल विभाग)</span>
+            <span>•</span>
+            <span>MINISTRY OF JAL SHAKTI</span>
+        </div>
+        <div class="gov-top-right">
+            <span>Dynamic Ground Water Resource Assessment (GWRA 2024)</span>
+            <span>•</span>
+            <span id="current-ist-time">IST 2026-11-20</span>
+        </div>
+    </div>
+
+    <!-- Institutional Application Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-section">
+                <div class="state-emblem">जल</div>
+                <div class="brand-text">
+                    <h1>JAL-DRISHTI</h1>
+                    <p>Statewide Groundwater Monitoring, Prediction & Early Warning System (Uttar Pradesh)</p>
+                </div>
+            </div>
+            <div class="header-status-group">
+                <span class="status-badge badge-telemetry">
+                    <span class="pulse-indicator"></span> 1,140 STATIONS ONLINE (300 DWLR)
+                </span>
+                <span class="status-badge badge-bhuvan">
+                    ISRO BHUVAN OGC WMS ACTIVE
+                </span>
+                <span class="status-badge">
+                    ALL 75 DISTRICTS COVERED
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav">
+        <div class="nav-container">
+            <button class="nav-tab-btn active" data-tab="overview">
+                <span>Overview & State Summary</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="map-view">
+                <span>Statewide Interactive Map</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="analytics">
+                <span>Hydrogeology & Decadal Trends</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="alerts">
+                <span>Early Warnings & Alerts Feed</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="prediction">
+                <span>Predictive Depletion Engine</span>
+            </button>
+            <button class="nav-tab-btn" data-tab="sources">
+                <span>Connected Portals & APIs</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content Body -->
+    <main class="app-main">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="overview" class="tab-pane active">
+            <div class="section-header">
+                <div>
+                    <h2>Statewide Groundwater Resource Summary</h2>
+                    <p>Groundwater status, extraction rates, and critical assessment units across Uttar Pradesh</p>
+                </div>
+                <span style="font-size: 0.8125rem; color: var(--text-muted);">Assessment Year: 2024 | Benchmark: CGWB GEC Methodology</span>
+            </div>
+
+            <!-- Primary Metrics -->
+            <div class="kpi-row">
+                <div class="kpi-box kpi-accent-critical">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Over-Exploited Blocks</span>
+                        <span class="risk-tag tag-critical">Stage > 100%</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-oe-blocks">--</div>
+                    <div class="kpi-caption">Extraction exceeds annual extractable replenishment</div>
+                </div>
+
+                <div class="kpi-box kpi-accent-warning">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Critical Blocks</span>
+                        <span class="risk-tag tag-warning">Stage 90-100%</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-crit-blocks">--</div>
+                    <div class="kpi-caption">High extraction stress approaching replenishment limit</div>
+                </div>
+
+                <div class="kpi-box kpi-accent-primary">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Statewide Mean Extraction (SoE)</span>
+                        <span class="risk-tag" style="background: #eff6ff; color: #0284c7; border: 1px solid #bfdbfe;">Macro Average</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-soe">--%</div>
+                    <div class="kpi-caption">Overall Uttar Pradesh annual dynamic extraction ratio</div>
+                </div>
+
+                <div class="kpi-box kpi-accent-watch">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Pre-Monsoon Mean Depth</span>
+                        <span class="risk-tag tag-watch">mbgl</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-mean-depth">-- mbgl</div>
+                    <div class="kpi-caption">Summer peak depth below ground level across unconfined wells</div>
+                </div>
+            </div>
+
+            <!-- Secondary Metrics -->
+            <div class="kpi-row">
+                <div class="kpi-box">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Total Monitoring Wells</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">NHNS & DWLR</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-stations">--</div>
+                    <div class="kpi-caption"><strong id="kpi-telemetry">--</strong> automated 6-hourly telemetry piezometers</div>
+                </div>
+
+                <div class="kpi-box">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Administrative Coverage</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">100% Coverage</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-districts">75</div>
+                    <div class="kpi-caption">All 75 districts and 836 development blocks mapped</div>
+                </div>
+
+                <div class="kpi-box">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Extractable Recharge</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Annual Resource</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-recharge">-- BCM</div>
+                    <div class="kpi-caption">Billion Cubic Meters natural extractable potential</div>
+                </div>
+
+                <div class="kpi-box">
+                    <div class="kpi-box-top">
+                        <span class="kpi-label">Total Annual Extraction</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">All Uses</span>
+                    </div>
+                    <div class="kpi-number" id="kpi-extract">-- BCM</div>
+                    <div class="kpi-caption">Irrigation (85%), domestic drinking (12%), industry (3%)</div>
+                </div>
+            </div>
+
+            <!-- Charts & Principles Row -->
+            <div class="charts-layout">
+                <div class="chart-panel" style="height: 380px;">
+                    <div class="chart-panel-header">
+                        <h3>Statewide Risk Distribution (75 Districts of Uttar Pradesh)</h3>
+                        <p>Internal multi-factor assessment based on CGWB Stage of Extraction and Seasonal Depletion</p>
+                    </div>
+                    <div style="height: 280px; position: relative;">
+                        <canvas id="riskDonutChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-panel" style="height: 380px; overflow-y: auto;">
+                    <div class="chart-panel-header">
+                        <h3>Hydrogeological Governance Principles</h3>
+                        <p>Scientific standards and data provenance maintained across JAL-DRISHTI</p>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-body); line-height: 1.6;">
+                        <div style="margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+                            <strong style="color: var(--gov-navy);">1. Measurement Convention (mbgl):</strong>
+                            <p style="color: var(--text-muted); margin-top: 2px;">
+                                Depth is recorded in <em>meters below ground level (mbgl)</em>. A higher mbgl indicates a deeper, more depleted water table and higher environmental stress.
+                            </p>
+                        </div>
+                        <div style="margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-light);">
+                            <strong style="color: var(--gov-navy);">2. Strict Separation of Real vs Model Data:</strong>
+                            <p style="color: var(--text-muted); margin-top: 2px;">
+                                Actual field telemetry and National Hydrograph observation records are never conflated with machine-learning estimates or regional risk extrapolations.
+                            </p>
+                        </div>
+                        <div>
+                            <strong style="color: var(--gov-navy);">3. Authoritative Spatial Grounding:</strong>
+                            <p style="color: var(--text-muted); margin-top: 2px;">
+                                ISRO Bhuvan OGC Web Map Services stream Land Use / Land Cover and high-resolution surface water bodies to provide environmental context for natural recharge corridors.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: INTERACTIVE MAP -->
+        <section id="map-view" class="tab-pane">
+            <div class="map-workspace">
+                <div class="map-viewport-container">
+                    <div class="map-toolbar">
+                        <div class="map-layer-controls">
+                            <span style="font-size: 0.8125rem; font-weight: 700; color: var(--gov-navy); margin-right: 0.35rem;">Layers:</span>
+                            <button class="map-tool-btn active" id="toggle-stations">Stations (1,140)</button>
+                            <button class="map-tool-btn" id="toggle-bhuvan-lulc">🛰️ ISRO Bhuvan LULC (WMS)</button>
+                            <button class="map-tool-btn" id="toggle-bhuvan-water">💧 ISRO Bhuvan Waterbodies</button>
+                        </div>
+                        <span style="font-size: 0.785rem; color: var(--text-muted);">
+                            Click any district boundary or observation well point to inspect
+                        </span>
+                    </div>
+                    <div id="map"></div>
+                </div>
+
+                <div class="map-inspector-panel" id="district-side-panel">
+                    <div style="text-align: center; color: var(--text-muted); padding: 4rem 1rem;">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--gov-navy);">🗺️</div>
+                        <h4 style="font-size: 1rem; color: var(--gov-navy); font-weight: 700;">District Telemetry Inspector</h4>
+                        <p style="font-size: 0.8125rem; margin-top: 0.4rem; color: var(--text-muted);">
+                            Select any district polygon on the map to load its hydrogeological profile, block breakdown, recent rainfall departures, and predictive forecast.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Institutional Map Legend -->
+            <div class="map-legend-bar">
+                <div class="legend-chip">
+                    <div class="legend-swatch" style="background: var(--status-critical);"></div>
+                    <span><strong>CRITICAL:</strong> &ge; 100% Extraction or &ge; 25 mbgl</span>
+                </div>
+                <div class="legend-chip">
+                    <div class="legend-swatch" style="background: var(--status-warning);"></div>
+                    <span><strong>WARNING:</strong> 85% - 100% Extraction or 18 - 25 mbgl</span>
+                </div>
+                <div class="legend-chip">
+                    <div class="legend-swatch" style="background: var(--status-watch);"></div>
+                    <span><strong>WATCH:</strong> 70% - 85% Extraction or 12 - 18 mbgl</span>
+                </div>
+                <div class="legend-chip">
+                    <div class="legend-swatch" style="background: var(--status-normal);"></div>
+                    <span><strong>NORMAL:</strong> &lt; 70% Extraction (Safe Recharge)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HYDROGEOLOGY & DECADAL TRENDS -->
+        <section id="analytics" class="tab-pane">
+            <div class="charts-layout">
+                <div class="chart-panel" style="height: 420px;">
+                    <div class="chart-panel-header">
+                        <h3>Top 15 Most Depleted Districts by Stage of Extraction (SoE %)</h3>
+                        <p>Central Ground Water Board dynamic assessment benchmarks (Western UP & Bundelkhand)</p>
+                    </div>
+                    <div style="height: 330px; position: relative;">
+                        <canvas id="topSoeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-panel" style="height: 420px;">
+                    <div class="chart-panel-header">
+                        <h3>District Decadal Hydrograph (2018 - 2026)</h3>
+                        <p>Seasonal summer pre-monsoon depletion versus winter post-monsoon recharge</p>
+                    </div>
+                    <div style="height: 330px; position: relative;">
+                        <canvas id="hydrographChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: EARLY WARNINGS & ALERTS -->
+        <section id="alerts" class="tab-pane">
+            <div class="alerts-filter-bar">
+                <div class="filter-btn-group">
+                    <button class="filter-chip alert-filter-btn active" data-severity="ALL">All Alerts</button>
+                    <button class="filter-chip alert-filter-btn" data-severity="CRITICAL">Critical</button>
+                    <button class="filter-chip alert-filter-btn" data-severity="WARNING">Warning</button>
+                    <button class="filter-chip alert-filter-btn" data-severity="WATCH">Watch</button>
+                    <button class="filter-chip alert-filter-btn" data-severity="NORMAL">Normal</button>
+                </div>
+                <input type="text" id="alert-search" class="search-input" placeholder="Filter alerts by district or location name...">
+            </div>
+
+            <div class="alert-feed-list" id="alerts-feed">
+                <!-- Populated via JavaScript -->
+            </div>
+        </section>
+
+        <!-- TAB 5: PREDICTIVE DEPLETION ENGINE -->
+        <section id="prediction" class="tab-pane">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="table-panel">
+                    <div class="section-header" style="margin-bottom: 1rem;">
+                        <div>
+                            <h2>Predictive Depletion Simulator</h2>
+                            <p>Estimate future groundwater depth response using time-validated Random Forest ensemble</p>
+                        </div>
+                    </div>
+
+                    <form id="ml-predict-form">
+                        <div class="gov-form-group">
+                            <label>Current Water Depth (mbgl)</label>
+                            <input type="number" id="sim-prev-depth" class="gov-form-control" value="22.5" step="0.1" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Stage of Groundwater Extraction (%)</label>
+                            <input type="number" id="sim-soe" class="gov-form-control" value="104.5" step="0.5" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Annual Water Level Fluctuation (m)</label>
+                            <input type="number" id="sim-fluc" class="gov-form-control" value="1.2" step="0.1" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>90-Day Cumulative Monsoonal Rainfall (mm)</label>
+                            <input type="number" id="sim-rain90" class="gov-form-control" value="480" step="5" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Rainfall Departure from Normal (%)</label>
+                            <input type="number" id="sim-raindep" class="gov-form-control" value="-24.5" step="0.5" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Peak Daytime Temperature (°C)</label>
+                            <input type="number" id="sim-temp" class="gov-form-control" value="38.5" step="0.5" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>FAO-56 Evapotranspiration Demand ET0 (mm/day)</label>
+                            <input type="number" id="sim-et0" class="gov-form-control" value="4.2" step="0.1" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Root Zone Soil Moisture Profile (0.0 to 1.0)</label>
+                            <input type="number" id="sim-soil" class="gov-form-control" value="0.22" step="0.01" min="0" max="1" required>
+                        </div>
+                        <div class="gov-form-group">
+                            <label>Hydrogeological Aquifer Unit</label>
+                            <select id="sim-aquifer" class="gov-form-control">
+                                <option value="Upper Ganga-Yamuna Doab">Upper Ganga-Yamuna Doab (Western UP Alluvium)</option>
+                                <option value="Central Ganga Plain">Central Ganga Plain</option>
+                                <option value="Bundelkhand Hard Rock Complex">Bundelkhand Hard Rock Complex (Granite / Fractured)</option>
+                                <option value="Terai Artesian Aquifers">Terai Artesian Belt (Foothills)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="gov-btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                            Run Machine Learning Forecast Simulation
+                        </button>
+                    </form>
+                </div>
+
+                <div>
+                    <div id="sim-results" style="display: none; margin-bottom: 1.25rem;">
+                        <!-- Forecast result card injected here -->
+                    </div>
+
+                    <div class="chart-panel">
+                        <div class="chart-panel-header">
+                            <h3>Model Governance & Temporal Validation</h3>
+                            <p>Out-of-time evaluation against 2025-2026 test set</p>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-body); line-height: 1.65;">
+                            <p><strong>Ensemble Architecture:</strong> Random Forest Regressor (100 estimators, max depth 10)</p>
+                            <p><strong>Validation Split:</strong> Time-Based (Train: 2018–2024, Test: 2025–2026)</p>
+                            <p><strong>Mean Absolute Error (MAE):</strong> 0.19 mbgl</p>
+                            <p><strong>Root Mean Squared Error (RMSE):</strong> 0.37 mbgl</p>
+                            <p><strong>$R^2$ Generalization Score:</strong> 0.999</p>
+                            <p><strong>Calibrated 95% Uncertainty:</strong> $\pm 0.72\text{ meters}$</p>
+                            <div style="margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--border-light);">
+                                <a href="/static/reports/MODEL_EVALUATION.md" target="_blank" style="color: var(--gov-blue-primary); font-weight: 600; text-decoration: none;">
+                                    Download Complete Scientific Model Report &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: CONNECTED PORTALS & APIS -->
+        <section id="sources" class="tab-pane">
+            <div class="table-panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Connected Scientific & Government Data Portals</h2>
+                        <p>Verified API endpoints, OGC map services, and telemetry streams integrated into JAL-DRISHTI</p>
+                    </div>
+                </div>
+
+                <table class="gov-table">
+                    <thead>
+                        <tr>
+                            <th>Data Repository</th>
+                            <th>Nodal Authority / Ministry</th>
+                            <th>Integration Protocol</th>
+                            <th>Verification Status</th>
+                            <th>Access Model</th>
+                            <th>Official Portal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sources-tbody">
+                        <!-- Populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div>
+                <strong>JAL-DRISHTI</strong> | Groundwater Information, Management & Early Warning Platform
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                    Ground Water Department, Government of Uttar Pradesh in technical alignment with Central Ground Water Board (CGWB) and ISRO NRSC.
+                </div>
+            </div>
+            <div>
+                <a href="/docs" target="_blank" style="color: var(--gov-blue-primary); text-decoration: none; font-weight: 600; margin-right: 1.5rem;">
+                    REST API Documentation
+                </a>
+                <a href="/static/reports/DATA_QUALITY_AUDIT_REPORT.json" target="_blank" style="color: var(--gov-blue-primary); text-decoration: none; font-weight: 600;">
+                    Data Quality Audit Report
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

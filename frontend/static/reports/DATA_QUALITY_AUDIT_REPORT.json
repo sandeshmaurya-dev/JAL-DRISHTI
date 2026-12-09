@@ -1,0 +1,14 @@
+{
+  "pipeline_run": "2026-11-20T22:54:48.807932",
+  "records_processed": 1140,
+  "records_retained": 1140,
+  "duplicates_removed": 0,
+  "depth_anomalies_flagged": 0,
+  "coordinate_coverage_pct": 100.0,
+  "mean_statewide_depth_mbgl": 14.92,
+  "median_statewide_depth_mbgl": 14.03,
+  "max_depth_recorded_mbgl": 34.68,
+  "min_depth_recorded_mbgl": 1.2,
+  "telemetry_stations_count": 300,
+  "manual_monitoring_wells_count": 840
+}
