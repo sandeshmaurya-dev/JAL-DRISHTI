@@ -9,6 +9,8 @@
 
 **JAL-DRISHTI** is a scalable, scientific groundwater intelligence and early-warning platform engineered for the state of **Uttar Pradesh, India**. It provides monitoring across **all 75 districts, 836 development blocks, and 1,140+ monitoring locations**, integrating live telemetry, historical CGWB assessment yearbooks, high-resolution meteorological models, and ISRO Bhuvan geospatial layers.
 
+> **Live deployment:** https://jal-drishti-zb23.onrender.com — dashboard at `/`, API at `/api/*`, interactive docs at `/docs`.
+
 ---
 
 ## 🌟 Key Features
